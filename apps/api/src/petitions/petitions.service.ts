@@ -132,6 +132,7 @@ export class PetitionsService {
         code: m.category.code,
         label: m.category.label,
         isPrimary: m.isPrimary,
+        confidence: m.confidence,
       })),
       signatureCount: petition.signatureCountCached,
       donationAmount: petition.donationAmountCached,

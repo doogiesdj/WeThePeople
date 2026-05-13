@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { usePetitions } from '@/hooks/usePetitions';
 import { PetitionCard } from './PetitionCard';
-import { PetitionFilters, L1_CATEGORIES, REGIONS } from './PetitionFilters';
+import { PetitionFilters, REGIONS } from './PetitionFilters';
+import { useCategories } from '@/hooks/useCategories';
 
 type SortOption = 'latest' | 'popular';
 
@@ -12,6 +13,7 @@ export function PetitionList() {
   const [page, setPage] = useState(1);
   const [categoryCode, setCategoryCode] = useState<string | undefined>();
   const [regionCode, setRegionCode] = useState<string | undefined>();
+  const categories = useCategories();
 
   const { data, isLoading, isError } = usePetitions({ sort, page, pageSize: 12, categoryCode, regionCode });
 
@@ -49,6 +51,7 @@ export function PetitionList() {
         regionCode={regionCode}
         onRegionChange={handleRegionChange}
         onResetFilters={handleResetFilters}
+        categories={categories}
       />
 
       {isLoading && (
@@ -70,7 +73,7 @@ export function PetitionList() {
               <p className="text-gray-500 text-lg">조건에 맞는 청원이 없습니다.</p>
               <p className="text-gray-400 text-sm mt-1">
                 {[
-                  categoryCode && `카테고리: ${L1_CATEGORIES.find((c) => c.code === categoryCode)?.label ?? categoryCode}`,
+                  categoryCode && `카테고리: ${categories.find((c) => c.code === categoryCode)?.label ?? categoryCode}`,
                   regionCode && `지역: ${REGIONS.find((r) => r.code === regionCode)?.label ?? regionCode}`,
                 ]
                   .filter(Boolean)

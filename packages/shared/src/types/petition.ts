@@ -9,6 +9,7 @@ export interface PetitionCategoryItem {
   code: string;
   label: string;
   isPrimary: boolean;
+  confidence: number | null;
 }
 
 /** Shape returned by GET /petitions/:id */

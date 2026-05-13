@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { adminApi, type ReviewQueueItem, type DecideReviewDto } from '@/lib/api/admin';
+import { getCategories, type CategoryItem } from '@/lib/api/categories';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const STATUS_TABS = [
@@ -31,8 +32,13 @@ function DecisionModal({
   const [decision, setDecision] = useState<'approve' | 'reject' | 'reclassify'>('approve');
   const [note, setNote] = useState('');
   const [newCategoryCode, setNewCategoryCode] = useState('');
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    getCategories().then((cats) => setCategories(cats.filter((c) => c.level === 1 || c.level === 2)));
+  }, []);
 
   async function handleSubmit() {
     setSubmitting(true);
@@ -81,14 +87,24 @@ function DecisionModal({
           {decision === 'reclassify' && (
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">
-                새 카테고리 코드
+                새 카테고리
               </label>
-              <input
+              <select
                 value={newCategoryCode}
                 onChange={e => setNewCategoryCode(e.target.value)}
-                placeholder="예: politics"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-              />
+              >
+                <option value="">카테고리 선택...</option>
+                {categories.filter(c => c.level === 1).map(l1 => (
+                  <optgroup key={l1.code} label={l1.label}>
+                    {categories
+                      .filter(c => c.level === 2 && c.parentCode === l1.code)
+                      .map(l2 => (
+                        <option key={l2.code} value={l2.code}>{l2.label}</option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
           )}
 

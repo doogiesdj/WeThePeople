@@ -180,6 +180,9 @@ export function PetitionDetail({ petitionId }: Props) {
         {petition.categories.map((cat) => (
           <Badge key={cat.code} variant={cat.isPrimary ? 'indigo' : 'gray'}>
             {cat.label}
+            {cat.isPrimary && cat.confidence != null && (
+              <span className="ml-1 opacity-60 text-xs">{Math.round(cat.confidence * 100)}%</span>
+            )}
           </Badge>
         ))}
       </div>
