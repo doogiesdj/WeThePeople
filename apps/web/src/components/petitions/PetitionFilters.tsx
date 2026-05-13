@@ -28,6 +28,13 @@ export const REGIONS = [
   { code: 'JEJU', label: '제주' },
 ];
 
+const PAGE_SIZE_OPTIONS = [
+  { value: 3, label: '3개' },
+  { value: 5, label: '5개' },
+  { value: 10, label: '10개' },
+  { value: 0, label: '모두' },
+];
+
 interface Props {
   sort: SortOption;
   onSortChange: (sort: SortOption) => void;
@@ -35,6 +42,8 @@ interface Props {
   onCategoryChange: (code: string | undefined) => void;
   regionCode?: string;
   onRegionChange: (code: string | undefined) => void;
+  pageSize: number;
+  onPageSizeChange: (size: number) => void;
   onResetFilters?: () => void;
   categories: CategoryItem[];
 }
@@ -46,6 +55,8 @@ export function PetitionFilters({
   onCategoryChange,
   regionCode,
   onRegionChange,
+  pageSize,
+  onPageSizeChange,
   onResetFilters,
   categories,
 }: Props) {
@@ -227,6 +238,18 @@ export function PetitionFilters({
           {REGIONS.map((r) => (
             <option key={r.code} value={r.code}>
               {r.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ml-auto"
+        >
+          {PAGE_SIZE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
             </option>
           ))}
         </select>

@@ -11,17 +11,24 @@ type SortOption = 'latest' | 'popular';
 export function PetitionList() {
   const [sort, setSort] = useState<SortOption>('latest');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [categoryCode, setCategoryCode] = useState<string | undefined>();
   const [regionCode, setRegionCode] = useState<string | undefined>();
   const categories = useCategories();
 
-  const { data, isLoading, isError } = usePetitions({ sort, page, pageSize: 12, categoryCode, regionCode });
+  const apiPageSize = pageSize === 0 ? 1000 : pageSize;
+  const { data, isLoading, isError } = usePetitions({ sort, page, pageSize: apiPageSize, categoryCode, regionCode });
 
   const items = data?.items ?? [];
   const meta = data?.meta;
 
   function handleSortChange(s: SortOption) {
     setSort(s);
+    setPage(1);
+  }
+
+  function handlePageSizeChange(size: number) {
+    setPageSize(size);
     setPage(1);
   }
 
@@ -50,6 +57,8 @@ export function PetitionList() {
         onCategoryChange={handleCategoryChange}
         regionCode={regionCode}
         onRegionChange={handleRegionChange}
+        pageSize={pageSize}
+        onPageSizeChange={handlePageSizeChange}
         onResetFilters={handleResetFilters}
         categories={categories}
       />
@@ -103,7 +112,7 @@ export function PetitionList() {
         </div>
       )}
 
-      {meta && meta.totalPages > 1 && (
+      {meta && meta.totalPages > 1 && pageSize !== 0 && (
         <div className="flex justify-center items-center gap-2 pt-4">
           <button
             onClick={() => setPage((p) => p - 1)}
