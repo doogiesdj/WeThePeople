@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, ParseIntPipe } from '@nestjs/common';
 import { PetitionsService } from './petitions.service';
 import { DonationsService } from '../donations/donations.service';
 import { CommentsService } from '../comments/comments.service';
@@ -69,6 +69,24 @@ export class PetitionsController {
     @CurrentUser() user: CurrentUserPayload,
   ) {
     return this.petitionsService.createUpdate(id, dto, user.id);
+  }
+
+  @Patch(':id/target')
+  @Roles('admin', 'moderator')
+  updateTarget(
+    @Param('id') id: string,
+    @Body('targetSignatureCount', ParseIntPipe) targetSignatureCount: number,
+  ) {
+    return this.petitionsService.adminUpdateTarget(id, targetSignatureCount);
+  }
+
+  @Patch(':id/donation-target')
+  @Roles('admin', 'moderator')
+  updateDonationTarget(
+    @Param('id') id: string,
+    @Body('targetDonationAmount', ParseIntPipe) targetDonationAmount: number,
+  ) {
+    return this.petitionsService.adminUpdateDonationTarget(id, targetDonationAmount);
   }
 
   @Delete(':id')

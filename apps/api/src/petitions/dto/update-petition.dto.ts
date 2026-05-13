@@ -1,4 +1,4 @@
-import { IsOptional, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsOptional, IsString, IsInt, Min, MinLength, MaxLength } from 'class-validator';
 
 export class UpdatePetitionDto {
   @IsOptional()
@@ -25,4 +25,14 @@ export class UpdatePetitionDto {
   @IsOptional()
   @IsString()
   decisionMakerNameRaw?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  targetSignatureCount?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  targetDonationAmount?: number;
 }

@@ -10,6 +10,7 @@ import { DonationForm } from './DonationForm';
 import { CommentSection } from './CommentSection';
 
 const DEFAULT_TARGET = 5000;
+const DEFAULT_DONATION_TARGET = 1000000;
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }).format(
@@ -154,6 +155,7 @@ export function PetitionDetail({ petitionId }: Props) {
   const petition = data;
   const target = petition.targetSignatureCount ?? DEFAULT_TARGET;
   const progress = Math.min(Math.round((petition.signatureCount / target) * 100), 100);
+  const donationProgress = Math.min(Math.round((petition.donationAmount / DEFAULT_DONATION_TARGET) * 100), 100);
   const isAuthor = isAuthenticated && user?.id === petition.authorId;
 
   return (
@@ -199,12 +201,41 @@ export function PetitionDetail({ petitionId }: Props) {
         {petition.decisionMaker && <span>담당 기관: {petition.decisionMaker.name}</span>}
       </div>
 
+      <div className="space-y-3 mb-8">
+        <div>
+          <div className="flex justify-between items-baseline mb-1">
+            <span className="text-sm font-medium text-gray-700">서명 현황</span>
+            <span className="text-xs text-gray-400">{petition.signatureCount.toLocaleString()}명 / {target.toLocaleString()}명</span>
+          </div>
+          <div className="w-full bg-gray-100 rounded-full h-2.5">
+            <div className="bg-primary-600 h-2.5 rounded-full transition-all" style={{ width: `${progress}%` }} />
+          </div>
+          <p className="text-xs text-gray-400 mt-1">{progress}% 달성</p>
+        </div>
+        <div>
+          <div className="flex justify-between items-baseline mb-1">
+            <span className="text-sm font-medium text-gray-700">후원 현황</span>
+            <span className="text-xs text-gray-400">{petition.donationAmount.toLocaleString()}원 / {DEFAULT_DONATION_TARGET.toLocaleString()}원</span>
+          </div>
+          <div className="w-full bg-gray-100 rounded-full h-2.5">
+            <div className="bg-rose-500 h-2.5 rounded-full transition-all" style={{ width: `${donationProgress}%` }} />
+          </div>
+          <p className="text-xs text-gray-400 mt-1">{donationProgress}% 달성</p>
+        </div>
+      </div>
+
       {petition.summary && (
         <div className="bg-blue-50 border-l-4 border-primary-500 rounded-r-lg px-5 py-4 mb-8">
           <p className="text-sm font-medium text-primary-800 mb-1">요약</p>
           <p className="text-gray-700 leading-relaxed">{petition.summary}</p>
         </div>
       )}
+
+      <div className="prose max-w-none text-gray-800 leading-relaxed whitespace-pre-wrap mb-8">
+        {petition.content}
+      </div>
+
+      <PetitionUpdatesSection petitionId={petition.id} authorId={petition.authorId} />
 
       <div className="bg-white border border-gray-200 rounded-xl p-6 mb-8">
         <div className="flex justify-between items-baseline mb-2">
@@ -232,12 +263,6 @@ export function PetitionDetail({ petitionId }: Props) {
           <DonationForm petitionId={petition.id} />
         </div>
       )}
-
-      <div className="prose max-w-none text-gray-800 leading-relaxed whitespace-pre-wrap">
-        {petition.content}
-      </div>
-
-      <PetitionUpdatesSection petitionId={petition.id} authorId={petition.authorId} />
 
       <CommentSection petitionId={petition.id} />
     </div>

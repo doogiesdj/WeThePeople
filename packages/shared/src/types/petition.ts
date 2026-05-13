@@ -41,6 +41,8 @@ export interface PetitionListItem {
   regionCode: string | null;
   signatureCount: number;
   donationAmount: number;
+  targetSignatureCount: number | null;
+  targetDonationAmount: number | null;
   commentCount: number;
   createdAt: string;
 }

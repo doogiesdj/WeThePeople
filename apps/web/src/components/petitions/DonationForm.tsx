@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
 import { apiClient } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
+import { RecurringDonationFlow } from './RecurringDonationFlow';
 
 interface Props {
   petitionId?: string;
+  openRecurring?: boolean;
 }
 
 interface IntentResponse {
@@ -16,7 +18,7 @@ interface IntentResponse {
   amount: number;
 }
 
-const PRESET_AMOUNTS = [5000, 10000, 30000, 50000];
+const PRESET_AMOUNTS = [5000, 10000, 30000, 50000, 100000];
 
 type Step = 'select' | 'method' | 'payment' | 'done';
 type PaymentMethod = 'card' | 'bank_transfer' | 'toss';
@@ -27,7 +29,12 @@ const PAYMENT_METHODS: { value: PaymentMethod; label: string; icon: string; desc
   { value: 'bank_transfer', label: '계좌이체', icon: '🏦', description: '가상계좌로 입금합니다.' },
 ];
 
-export function DonationForm({ petitionId }: Props) {
+export function DonationForm({ petitionId, openRecurring }: Props) {
+  const [donationType, setDonationType] = useState<'one_time' | 'recurring'>('one_time');
+
+  useEffect(() => {
+    if (openRecurring) setDonationType('recurring');
+  }, [openRecurring]);
   const [amount, setAmount] = useState<number>(10000);
   const [isCustom, setIsCustom] = useState(false);
   const [customInput, setCustomInput] = useState('');
@@ -38,6 +45,7 @@ export function DonationForm({ petitionId }: Props) {
   const [cvc, setCvc] = useState('');
   const [donationId, setDonationId] = useState<string | null>(null);
   const [tossLaunched, setTossLaunched] = useState(false);
+  const [showBenefits, setShowBenefits] = useState(false);
 
   const intentMutation = useMutation({
     mutationFn: () =>
@@ -76,6 +84,10 @@ export function DonationForm({ petitionId }: Props) {
     if (digits.length >= 3) return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
     return digits;
   };
+
+  if (donationType === 'recurring') {
+    return <RecurringDonationFlow onBack={() => setDonationType('one_time')} petitionId={petitionId} />;
+  }
 
   if (step === 'done') {
     return (
@@ -369,6 +381,22 @@ export function DonationForm({ petitionId }: Props) {
       onSubmit={(e) => { e.preventDefault(); setStep('method'); }}
       className="space-y-4 p-6 bg-blue-50 rounded-xl"
     >
+      <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-1">
+        <button
+          type="button"
+          onClick={() => setDonationType('one_time')}
+          className="flex-1 py-1.5 rounded-md text-sm font-medium transition-colors bg-white shadow text-primary-600"
+        >
+          일회성 후원
+        </button>
+        <button
+          type="button"
+          onClick={() => setDonationType('recurring')}
+          className="flex-1 py-1.5 rounded-md text-sm font-medium transition-colors text-gray-500 hover:text-rose-600"
+        >
+          💝 정기 후원
+        </button>
+      </div>
       <h3 className="text-lg font-semibold text-gray-900">후원하기</h3>
       <div className="flex gap-2 flex-wrap">
         {PRESET_AMOUNTS.map((preset) => (
@@ -416,9 +444,70 @@ export function DonationForm({ petitionId }: Props) {
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">원</span>
         </div>
       )}
-      <Button type="submit" disabled={amount < 1000}>
-        다음 — {amount.toLocaleString()}원
-      </Button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowBenefits(true)}
+          className="flex-shrink-0 px-3 py-2 rounded-lg border border-primary-300 text-primary-600 text-sm font-medium hover:bg-primary-50 transition-colors"
+        >
+          후원자 예우
+        </button>
+        <Button type="submit" disabled={amount < 1000} className="flex-1">
+          다음
+        </Button>
+      </div>
+
+      {showBenefits && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setShowBenefits(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="text-base font-semibold text-gray-900">후원자 예우 안내</h4>
+              <button
+                type="button"
+                onClick={() => setShowBenefits(false)}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                aria-label="닫기"
+              >
+                ×
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">
+              여러분의 후원에 감사드리며, 다음과 같은 예우를 제공합니다.
+            </p>
+            <ul className="space-y-3">
+              {[
+                { icon: '🏅', title: '감사 인증서 발급', desc: '후원 완료 후 디지털 감사 인증서를 발급해 드립니다.' },
+                { icon: '🎖️', title: '후원자 배지 표시', desc: '프로필에 후원자 배지가 표시됩니다.' },
+                { icon: '🔔', title: '청원 결과 우선 알림', desc: '후원한 청원의 진행 결과를 가장 먼저 알려드립니다.' },
+                { icon: '📋', title: '후원자 명단 등재', desc: '청원 페이지 후원자 명단에 이름(익명 선택 가능)이 등재됩니다.' },
+                { icon: '💌', title: '작성자 감사 메시지', desc: '청원 작성자의 감사 메시지를 받아보실 수 있습니다.' },
+                { icon: '📰', title: '특별 뉴스레터', desc: '플랫폼 주요 변화와 청원 성과를 담은 뉴스레터를 발송해 드립니다.' },
+              ].map((item) => (
+                <li key={item.title} className="flex gap-3">
+                  <span className="text-xl leading-tight">{item.icon}</span>
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">{item.title}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowBenefits(false)}
+              className="w-full mt-2 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition-colors"
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

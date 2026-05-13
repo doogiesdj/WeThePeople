@@ -81,6 +81,8 @@ export class PetitionsService {
           regionCode: true,
           signatureCountCached: true,
           donationAmountCached: true,
+          targetSignatureCount: true,
+          targetDonationAmount: true,
           createdAt: true,
           _count: { select: { comments: { where: { deletedAt: null } } } },
         },
@@ -97,6 +99,8 @@ export class PetitionsService {
         regionCode: p.regionCode,
         signatureCount: p.signatureCountCached,
         donationAmount: p.donationAmountCached,
+        targetSignatureCount: p.targetSignatureCount,
+        targetDonationAmount: p.targetDonationAmount,
         commentCount: p._count.comments,
         createdAt: p.createdAt,
       })),
@@ -164,6 +168,36 @@ export class PetitionsService {
       select: { id: true, title: true, status: true },
     });
 
+    return updated;
+  }
+
+  async adminUpdateTarget(id: string, targetSignatureCount: number) {
+    const petition = await this.prisma.petition.findUnique({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!petition) throw new NotFoundException('청원을 찾을 수 없습니다.');
+
+    const updated = await this.prisma.petition.update({
+      where: { id },
+      data: { targetSignatureCount },
+      select: { id: true, targetSignatureCount: true },
+    });
+    return updated;
+  }
+
+  async adminUpdateDonationTarget(id: string, targetDonationAmount: number) {
+    const petition = await this.prisma.petition.findUnique({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!petition) throw new NotFoundException('청원을 찾을 수 없습니다.');
+
+    const updated = await this.prisma.petition.update({
+      where: { id },
+      data: { targetDonationAmount },
+      select: { id: true, targetDonationAmount: true },
+    });
     return updated;
   }
 

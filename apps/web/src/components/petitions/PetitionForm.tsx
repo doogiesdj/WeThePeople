@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { useCreatePetition } from '@/hooks/usePetitions';
+import { DOMESTIC_REGIONS, OVERSEAS_REGIONS } from '@change/shared';
 
 interface FormState {
   title: string;
@@ -119,23 +120,16 @@ export function PetitionForm() {
             className="w-full appearance-none border border-gray-300 rounded-lg px-3 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white cursor-pointer"
           >
             <option value="">전국 (지역 무관)</option>
-            <option value="SEOUL">서울특별시</option>
-            <option value="BUSAN">부산광역시</option>
-            <option value="DAEGU">대구광역시</option>
-            <option value="INCHEON">인천광역시</option>
-            <option value="GWANGJU">광주광역시</option>
-            <option value="DAEJEON">대전광역시</option>
-            <option value="ULSAN">울산광역시</option>
-            <option value="SEJONG">세종특별자치시</option>
-            <option value="GYEONGGI">경기도</option>
-            <option value="GANGWON">강원특별자치도</option>
-            <option value="CHUNGBUK">충청북도</option>
-            <option value="CHUNGNAM">충청남도</option>
-            <option value="JEONBUK">전북특별자치도</option>
-            <option value="JEONNAM">전라남도</option>
-            <option value="GYEONGBUK">경상북도</option>
-            <option value="GYEONGNAM">경상남도</option>
-            <option value="JEJU">제주특별자치도</option>
+            <optgroup label="국내">
+              {DOMESTIC_REGIONS.map((r) => (
+                <option key={r.value} value={r.value}>{r.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="해외">
+              {OVERSEAS_REGIONS.map((r) => (
+                <option key={r.value} value={r.value}>{r.label}</option>
+              ))}
+            </optgroup>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

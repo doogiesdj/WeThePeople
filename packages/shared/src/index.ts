@@ -9,3 +9,4 @@ export * from './constants/petition-status';
 export * from './constants/review-status';
 export * from './constants/audit-actions';
 export * from './utils/pagination';
+export * from './constants/regions';

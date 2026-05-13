@@ -4,27 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCreateSignature } from '@/hooks/useSignatures';
-
-const REGION_OPTIONS = [
-  { value: '', label: '선택 안함' },
-  { value: 'SEOUL', label: '서울특별시' },
-  { value: 'BUSAN', label: '부산광역시' },
-  { value: 'DAEGU', label: '대구광역시' },
-  { value: 'INCHEON', label: '인천광역시' },
-  { value: 'GWANGJU', label: '광주광역시' },
-  { value: 'DAEJEON', label: '대전광역시' },
-  { value: 'ULSAN', label: '울산광역시' },
-  { value: 'SEJONG', label: '세종특별자치시' },
-  { value: 'GYEONGGI', label: '경기도' },
-  { value: 'GANGWON', label: '강원특별자치도' },
-  { value: 'CHUNGBUK', label: '충청북도' },
-  { value: 'CHUNGNAM', label: '충청남도' },
-  { value: 'JEONBUK', label: '전북특별자치도' },
-  { value: 'JEONNAM', label: '전라남도' },
-  { value: 'GYEONGBUK', label: '경상북도' },
-  { value: 'GYEONGNAM', label: '경상남도' },
-  { value: 'JEJU', label: '제주특별자치도' },
-];
+import { DOMESTIC_REGIONS, OVERSEAS_REGIONS } from '@change/shared';
 
 const AGE_BAND_OPTIONS = [
   { value: '', label: '선택 안함' },
@@ -216,11 +196,17 @@ export function SignatureForm({ petitionId }: Props) {
           onChange={(e) => handleChange('regionCode', e.target.value)}
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white"
         >
-          {REGION_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
+          <option value="">선택 안함</option>
+          <optgroup label="국내">
+            {DOMESTIC_REGIONS.map((r) => (
+              <option key={r.value} value={r.value}>{r.label}</option>
+            ))}
+          </optgroup>
+          <optgroup label="해외">
+            {OVERSEAS_REGIONS.map((r) => (
+              <option key={r.value} value={r.value}>{r.label}</option>
+            ))}
+          </optgroup>
         </select>
       </div>
 

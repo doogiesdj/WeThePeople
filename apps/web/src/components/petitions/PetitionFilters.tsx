@@ -8,7 +8,7 @@ type SortOption = 'latest' | 'popular';
 // L1 codes that are operational/internal — hidden from public filter UI
 const HIDDEN_L1 = new Set(['MIX', 'UNC', 'REV']);
 
-export const REGIONS = [
+export const DOMESTIC_FILTER_REGIONS = [
   { code: 'SEOUL', label: '서울' },
   { code: 'BUSAN', label: '부산' },
   { code: 'DAEGU', label: '대구' },
@@ -27,6 +27,24 @@ export const REGIONS = [
   { code: 'GYEONGNAM', label: '경남' },
   { code: 'JEJU', label: '제주' },
 ];
+
+export const OVERSEAS_FILTER_REGIONS = [
+  { code: 'NORTH_AMERICA', label: '북아메리카' },
+  { code: 'SOUTH_AMERICA', label: '남아메리카' },
+  { code: 'FAR_EAST_ASIA', label: '극동아시아' },
+  { code: 'SOUTHEAST_ASIA', label: '동남아시아' },
+  { code: 'SOUTHWEST_ASIA', label: '서남아시아' },
+  { code: 'CENTRAL_ASIA', label: '중앙아시아' },
+  { code: 'MIDDLE_EAST', label: '중동' },
+  { code: 'NORTH_EUROPE', label: '북유럽' },
+  { code: 'WEST_EUROPE', label: '서유럽' },
+  { code: 'EAST_EUROPE', label: '동유럽' },
+  { code: 'EURASIA', label: '유라시아' },
+  { code: 'AFRICA', label: '아프리카' },
+  { code: 'OCEANIA', label: '오세아니아' },
+];
+
+export const REGIONS = [...DOMESTIC_FILTER_REGIONS, ...OVERSEAS_FILTER_REGIONS];
 
 const PAGE_SIZE_OPTIONS = [
   { value: 3, label: '3개' },
@@ -235,24 +253,32 @@ export function PetitionFilters({
           className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
         >
           <option value="">전국</option>
-          {REGIONS.map((r) => (
-            <option key={r.code} value={r.code}>
-              {r.label}
-            </option>
-          ))}
+          <optgroup label="국내">
+            {DOMESTIC_FILTER_REGIONS.map((r) => (
+              <option key={r.code} value={r.code}>{r.label}</option>
+            ))}
+          </optgroup>
+          <optgroup label="해외">
+            {OVERSEAS_FILTER_REGIONS.map((r) => (
+              <option key={r.code} value={r.code}>{r.label}</option>
+            ))}
+          </optgroup>
         </select>
 
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ml-auto"
-        >
-          {PAGE_SIZE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-gray-500 whitespace-nowrap">표시 개수</span>
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          >
+            {PAGE_SIZE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Active filter chips */}

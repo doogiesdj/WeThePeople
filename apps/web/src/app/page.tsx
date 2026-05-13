@@ -1,17 +1,35 @@
+'use client';
+
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { DonationForm } from '@/components/petitions/DonationForm';
+import { FeaturedPetitionsSection } from '@/components/home/FeaturedPetitionsSection';
+import { PetitionProcessModal } from '@/components/home/PetitionProcessModal';
+import { DonationStatsInfographic } from '@/components/home/DonationStatsInfographic';
+import { PartnersSection } from '@/components/home/PartnersSection';
+import { HomeIntroFooter } from '@/components/home/HomeIntroFooter';
 
 export default function HomePage() {
+  const [openRecurring, setOpenRecurring] = useState(false);
+  const donationRef = useRef<HTMLDivElement>(null);
+
+  const handleOpenRecurring = () => {
+    setOpenRecurring(true);
+    setTimeout(() => {
+      donationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-16">
-      <section className="text-center mb-20">
+      <section className="text-center mb-12">
         <h1 className="text-5xl font-bold text-gray-900 mb-6">
           당신의 목소리로 변화를 만드세요
         </h1>
         <p className="text-xl text-gray-600 mb-8">
           청원을 작성하고, 서명하고, 함께 변화를 이끌어보세요.
         </p>
-        <div className="flex gap-4 justify-center">
+        <div className="flex gap-4 justify-center flex-wrap">
           <Link
             href="/petitions"
             className="px-8 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
@@ -24,8 +42,11 @@ export default function HomePage() {
           >
             청원 시작하기
           </Link>
+          <PetitionProcessModal />
         </div>
       </section>
+
+      <FeaturedPetitionsSection />
 
       <section className="mb-20">
         <div className="text-center mb-10">
@@ -35,10 +56,15 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="max-w-md">
-          <DonationForm />
+        <div ref={donationRef} className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <DonationForm openRecurring={openRecurring} />
+          <DonationStatsInfographic onOpenRecurring={handleOpenRecurring} />
         </div>
       </section>
+
+      <PartnersSection />
+
+      <HomeIntroFooter />
     </div>
   );
 }

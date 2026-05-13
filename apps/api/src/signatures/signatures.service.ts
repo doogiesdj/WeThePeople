@@ -62,7 +62,11 @@ export class SignaturesService {
 
     const statsWhere = { petitionId, consentToStatistics: true };
 
-    const [byRegionRaw, byAgeBandRaw, byGenderRaw] = await Promise.all([
+    const [byRegionRaw, byAgeBandRaw, byGenderRaw]: [
+      Array<{ regionCode: string | null; _count: { id: number } }>,
+      Array<{ ageBand: string | null; _count: { id: number } }>,
+      Array<{ gender: string | null; _count: { id: number } }>,
+    ] = await Promise.all([
       this.prisma.signature.groupBy({
         by: ['regionCode'],
         where: statsWhere,

@@ -116,4 +116,14 @@ export const adminApi = {
     apiClient.delete<{ id: string; petitionId: string; deleted: boolean }>(`/admin/review-queue/${reviewId}`),
   deletePetition: (id: string) =>
     apiClient.delete<{ id: string }>(`/petitions/${id}`),
+  updatePetitionTarget: (id: string, targetSignatureCount: number) =>
+    apiClient.patch<{ id: string; targetSignatureCount: number }>(
+      `/petitions/${id}/target`,
+      { targetSignatureCount },
+    ),
+  updatePetitionDonationTarget: (id: string, targetDonationAmount: number) =>
+    apiClient.patch<{ id: string; targetDonationAmount: number }>(
+      `/petitions/${id}/donation-target`,
+      { targetDonationAmount },
+    ),
 };
